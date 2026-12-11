@@ -173,7 +173,7 @@ try
 
     // Use HTTPS redirection if there's an HTTPS URL
     string urls = builder.WebHost.GetSetting(WebHostDefaults.ServerUrlsKey) ?? "";
-    if (urls.ToLower().Contains("https"))
+    if (urls.Contains("https", StringComparison.OrdinalIgnoreCase))
     {
         app.UseHttpsRedirection();
     }

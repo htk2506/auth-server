@@ -67,7 +67,7 @@ namespace AuthServer.Api.V1.Controllers
             }
 
             // Create user to store
-            AppUser user = new AppUser
+            AppUser user = new()
             {
                 Username = requestBody.Username.ToLower(),
                 Email = requestBody.Email?.ToLower(),
@@ -89,7 +89,7 @@ namespace AuthServer.Api.V1.Controllers
             await _dbContext.SaveChangesAsync();
 
             // Return success
-            CreateUserResponseBody createUserResponseBody = new CreateUserResponseBody
+            CreateUserResponseBody createUserResponseBody = new()
             {
                 Id = user.Id,
                 Username = user.Username,
@@ -119,7 +119,7 @@ namespace AuthServer.Api.V1.Controllers
             }
 
             // Return success
-            GetUserResponseBody getUserResponseBody = new GetUserResponseBody
+            GetUserResponseBody getUserResponseBody = new()
             {
                 Id = user.Id,
                 Email = user.Email,
@@ -157,7 +157,7 @@ namespace AuthServer.Api.V1.Controllers
             }
 
             // Check if new email already taken
-            if (!(requestBody.Email == null || requestBody.Email.ToLower() == user.Email?.ToLower()))
+            if (!(requestBody.Email == null || string.Equals(requestBody.Email, user.Email, StringComparison.OrdinalIgnoreCase)))
             {
                 if (await IsEmailTaken(requestBody.Email))
                 {
@@ -184,7 +184,7 @@ namespace AuthServer.Api.V1.Controllers
             await _dbContext.SaveChangesAsync();
 
             // Return success
-            UpdateUserResponseBody updateUserResponseBody = new UpdateUserResponseBody
+            UpdateUserResponseBody updateUserResponseBody = new()
             {
                 Id = user.Id,
                 Username = user.Username,
@@ -228,7 +228,7 @@ namespace AuthServer.Api.V1.Controllers
             await _dbContext.SaveChangesAsync();
 
             // Return success
-            MessageResponseBody messageResponseBody = new MessageResponseBody
+            MessageResponseBody messageResponseBody = new()
             {
                 Message = "User deleted."
             };
@@ -281,7 +281,7 @@ namespace AuthServer.Api.V1.Controllers
             await EndSessionsOfUser(user);
 
             // Return success
-            MessageResponseBody messageResponseBody = new MessageResponseBody
+            MessageResponseBody messageResponseBody = new()
             {
                 Message = "Password has been updated."
             };
@@ -307,7 +307,7 @@ namespace AuthServer.Api.V1.Controllers
             }
 
             // Return a message whether or not the email was sent or not
-            MessageResponseBody messageResponseBody = new MessageResponseBody
+            MessageResponseBody messageResponseBody = new()
             {
                 Message = "A reset token will be sent to your email if it is associated with an account."
             };
@@ -324,7 +324,7 @@ namespace AuthServer.Api.V1.Controllers
             _logger.LogInformation("Request received at {@RequestPath}. RequestBody: {@RequestBody}.", Request.Path.Value, requestBody);
 
             // Get the user the email belongs to
-            AppUser? existingUser = await _dbContext.AppUsers.FirstOrDefaultAsync(x => x.Email == requestBody.Email.ToLower());
+            AppUser? existingUser = await _dbContext.AppUsers.FirstOrDefaultAsync(x => string.Equals(x.Email, requestBody.Email, StringComparison.OrdinalIgnoreCase));
             if (existingUser == null)
             {
                 _logger.LogInformation("Problem StatusCode: {@StatusCode}. Detail: {@Detail}.", StatusCodes.Status401Unauthorized, "Invalid credentials.");
@@ -370,7 +370,7 @@ namespace AuthServer.Api.V1.Controllers
             await EndSessionsOfUser(existingUser);
 
             // Return success
-            MessageResponseBody messageResponseBody = new MessageResponseBody
+            MessageResponseBody messageResponseBody = new()
             {
                 Message = "Password has been reset."
             };
@@ -388,7 +388,7 @@ namespace AuthServer.Api.V1.Controllers
         private async Task<bool> ProcessPasswordResetRequest(StartPasswordResetRequestBody requestBody)
         {
             // Get the user the email belongs to
-            AppUser? existingUser = await _dbContext.AppUsers.FirstOrDefaultAsync(x => x.Email == requestBody.Email.ToLower());
+            AppUser? existingUser = await _dbContext.AppUsers.FirstOrDefaultAsync(x => string.Equals(x.Email, requestBody.Email, StringComparison.OrdinalIgnoreCase));
             if (existingUser == null)
             {
                 _logger.LogInformation("User not found.");
@@ -400,7 +400,7 @@ namespace AuthServer.Api.V1.Controllers
             string tokenHash = _tokenService.GenerateTokenHash(existingUser, token);
 
             // Save to the database to use later
-            PasswordResetToken passwordResetToken = new PasswordResetToken
+            PasswordResetToken passwordResetToken = new()
             {
                 AppUser = existingUser,
                 TokenHash = tokenHash,
@@ -444,7 +444,7 @@ namespace AuthServer.Api.V1.Controllers
             if (email == null) { return false; }
 
             // Check if a user exists with the email
-            AppUser? existingUser = await _dbContext.AppUsers.IgnoreQueryFilters().FirstOrDefaultAsync(x => x.Email == email.ToLower());
+            AppUser? existingUser = await _dbContext.AppUsers.IgnoreQueryFilters().FirstOrDefaultAsync(x => string.Equals(x.Email, email, StringComparison.OrdinalIgnoreCase));
             return existingUser != null;
         }
 
