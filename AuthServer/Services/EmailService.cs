@@ -27,7 +27,7 @@ namespace AuthServer.Services
             _logger.LogTrace("Start of {@FunctionName}.", nameof(SendPasswordResetTokenEmail));
 
             // Make sure user has an email
-            if (user.Email == null) { throw new InvalidOperationException("User doesn't email address."); }
+            if (string.IsNullOrEmpty(user.Email)) { throw new InvalidOperationException("User email address is not configured."); }
 
             // Construct email
             var email = new MimeMessage();
