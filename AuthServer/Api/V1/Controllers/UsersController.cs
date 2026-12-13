@@ -97,6 +97,7 @@ namespace AuthServer.Api.V1.Controllers
                 Id = user.Id,
                 Username = user.Username,
                 Email = user.Email,
+                IsEmailVerified = user.IsEmailVerified,
                 Note = user.Note,
             };
             _logger.LogInformation("Response body: {@ResponseBody}.", createUserResponseBody);
@@ -127,6 +128,7 @@ namespace AuthServer.Api.V1.Controllers
                 Id = user.Id,
                 Email = user.Email,
                 Username = user.Username,
+                IsEmailVerified = user.IsEmailVerified,
                 Note = user.Note,
             };
             _logger.LogInformation("Response body: {@ResponseBody}.", getUserResponseBody);
@@ -197,6 +199,7 @@ namespace AuthServer.Api.V1.Controllers
                 Id = user.Id,
                 Username = user.Username,
                 Email = user.Email,
+                IsEmailVerified = user.IsEmailVerified,
                 Note = user.Note,
             };
             _logger.LogInformation("Response body: {@ResponseBody}.", updateUserResponseBody);
