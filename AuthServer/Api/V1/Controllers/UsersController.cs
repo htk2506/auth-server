@@ -320,7 +320,7 @@ namespace AuthServer.Api.V1.Controllers
             // Return a message whether or not the email was sent or not
             MessageResponseBody messageResponseBody = new()
             {
-                Message = "A reset token will be sent to your email if it is associated with an account."
+                Message = "A reset token will be sent to your email if it is verified with an account."
             };
             _logger.LogInformation("Response body: {@ResponseBody}.", messageResponseBody);
             return Ok(messageResponseBody);
@@ -335,7 +335,7 @@ namespace AuthServer.Api.V1.Controllers
             _logger.LogInformation("Request received at {@RequestPath}. RequestBody: {@RequestBody}.", Request.Path.Value, requestBody);
 
             // Get the user the email belongs to
-            AppUser? existingUser = await _dbContext.AppUsers.FirstOrDefaultAsync(x => x.Email == requestBody.Email.ToLower() && x.IsEmailVerified);
+            AppUser? existingUser = await _dbContext.AppUsers.FirstOrDefaultAsync(x => x.IsEmailVerified && x.Email == requestBody.Email.ToLower());
             if (existingUser == null)
             {
                 _logger.LogInformation("Problem StatusCode: {@StatusCode}. Detail: {@Detail}.", StatusCodes.Status401Unauthorized, "Invalid credentials.");
@@ -390,6 +390,14 @@ namespace AuthServer.Api.V1.Controllers
         }
         #endregion
 
+        #region v1/users/email-verification-request
+
+        #endregion
+
+        #region v1/users/email-verification
+
+        #endregion
+
         #region private functions
         /// <summary>
         /// Processes a request to reset a password by sending the reset token email.
@@ -399,7 +407,7 @@ namespace AuthServer.Api.V1.Controllers
         private async Task<bool> ProcessPasswordResetRequest(StartPasswordResetRequestBody requestBody)
         {
             // Get the user the email belongs to
-            AppUser? existingUser = await _dbContext.AppUsers.FirstOrDefaultAsync(x => string.Equals(x.Email, requestBody.Email, StringComparison.OrdinalIgnoreCase));
+            AppUser? existingUser = await _dbContext.AppUsers.FirstOrDefaultAsync(x => x.IsEmailVerified && x.Email == requestBody.Email.ToLower());
             if (existingUser == null)
             {
                 _logger.LogInformation("User not found.");
@@ -443,7 +451,7 @@ namespace AuthServer.Api.V1.Controllers
         private async Task<bool> IsUsernameTaken(string username)
         {
             // Check if a user exists with the username
-            AppUser? existingUser = await _dbContext.AppUsers.IgnoreQueryFilters().FirstOrDefaultAsync(x => x.Username.Equals(username.ToLower()));
+            AppUser? existingUser = await _dbContext.AppUsers.IgnoreQueryFilters().FirstOrDefaultAsync(x => x.Username == username.ToLower());
             return existingUser != null;
         }
 
