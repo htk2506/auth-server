@@ -88,6 +88,9 @@ namespace AuthServer.Api.V1.Controllers
             await _dbContext.AppUsers.AddAsync(user);
             await _dbContext.SaveChangesAsync();
 
+            // Start email verification
+            await StartEmailVerification(user);
+
             // Return success
             CreateUserResponseBody createUserResponseBody = new()
             {
@@ -147,7 +150,8 @@ namespace AuthServer.Api.V1.Controllers
             }
 
             // Check if new username already taken
-            if (!user.Username.ToLower().Equals(requestBody.Username.ToLower()))
+            bool isUsernameDifferent = !string.Equals(user.Username, requestBody.Username, StringComparison.OrdinalIgnoreCase);
+            if (isUsernameDifferent)
             {
                 if (await IsUsernameTaken(requestBody.Username))
                 {
@@ -157,7 +161,8 @@ namespace AuthServer.Api.V1.Controllers
             }
 
             // Check if new email already taken
-            if (!(requestBody.Email == null || requestBody.Email.ToLower() == user.Email?.ToLower()))
+            bool isEmailDifferent = !string.Equals(user.Email, requestBody.Email, StringComparison.OrdinalIgnoreCase);
+            if (isEmailDifferent)
             {
                 if (await IsEmailTaken(requestBody.Email))
                 {
@@ -182,6 +187,9 @@ namespace AuthServer.Api.V1.Controllers
             // Save changes to the database
             _logger.LogDebug("Saving updated app user: {@AppUser}.", user);
             await _dbContext.SaveChangesAsync();
+
+            // Start email verification if the email changed
+            if (isEmailDifferent) { await StartEmailVerification(user); }
 
             // Return success
             UpdateUserResponseBody updateUserResponseBody = new()
@@ -418,7 +426,9 @@ namespace AuthServer.Api.V1.Controllers
             await _dbContext.SaveChangesAsync();
 
             // Send the email
+            _logger.LogInformation("Sending password reset token.");
             await _emailService.SendPasswordResetTokenEmail(existingUser, token);
+
             return true;
         }
 
@@ -464,15 +474,19 @@ namespace AuthServer.Api.V1.Controllers
         /// <summary>
         /// Starts the email verification process.
         /// Marks <paramref name="user"/>'s <c>IsEmailVerified</c> to false.
-        /// Creates an email verification token and sends it out in an email.
+        /// Creates an email verification token and sends it out in an email if there is one to verify.
         /// </summary>
         /// <param name="user"></param>
         /// <returns></returns>
-        /// <exception cref="InvalidOperationException"></exception>
         private async Task StartEmailVerification(AppUser user)
         {
-            // Validate that there is an email to verify
-            if (string.IsNullOrEmpty(user.Email)) { throw new InvalidOperationException("User email address is not configured."); }
+            // Set user email verification status to false
+            user.IsEmailVerified = false;
+            _logger.LogDebug("Saving user email verification status.");
+            await _dbContext.SaveChangesAsync();
+
+            // Return early if no email to verify
+            if (string.IsNullOrEmpty(user.Email)) { return; }
 
             // Generate the email verification token and its hash
             string token = _tokenService.GenerateToken();
@@ -494,14 +508,19 @@ namespace AuthServer.Api.V1.Controllers
             }
             await _dbContext.EmailVerificationTokens.AddAsync(emailVerificationToken);
 
-            // Set user email verification status to false
-            user.IsEmailVerified = false;
-
-            _logger.LogDebug("Saving email verification token and user's email verification status.");
+            _logger.LogDebug("Saving email verification token.");
             await _dbContext.SaveChangesAsync();
 
             // Send the email
-            await _emailService.SendEmailVerificationTokenEmail(user, token);
+            _logger.LogInformation("Sending email verification token.");
+            try
+            {
+                await _emailService.SendEmailVerificationTokenEmail(user, token);
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "Email failed to send.");
+            }
         }
         #endregion
     }
