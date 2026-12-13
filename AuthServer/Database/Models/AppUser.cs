@@ -21,6 +21,8 @@ namespace AuthServer.Database.Models
         [LogMasked]
         public string? Email { get; set; }
 
+        public bool IsEmailVerified { get; set; } = false;
+
         [Required]
         [LogMasked]
         public string PasswordHash { get; set; } = null!;

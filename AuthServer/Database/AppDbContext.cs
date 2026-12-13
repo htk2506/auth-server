@@ -11,6 +11,7 @@ namespace AuthServer.Database
         public DbSet<AppUser> AppUsers { get; set; }
         public DbSet<UserSession> UserSessions { get; set; }
         public DbSet<PasswordResetToken> PasswordResetTokens { get; set; }
+        public DbSet<EmailVerificationToken> EmailVerificationTokens { get; set; }
 
         protected override void OnConfiguring(DbContextOptionsBuilder optionsBuilder)
         {
@@ -27,6 +28,9 @@ namespace AuthServer.Database
 
             // Filter out password reset tokens for soft-deleted users
             modelBuilder.Entity<PasswordResetToken>().HasQueryFilter(passwordResetToken => !passwordResetToken.AppUser.IsDeleted);
+
+            // Filter out email verification tokens for soft-deleted users
+            modelBuilder.Entity<EmailVerificationToken>().HasQueryFilter(emailVerificationToken => !emailVerificationToken.AppUser.IsDeleted);
 
             base.OnModelCreating(modelBuilder);
         }
