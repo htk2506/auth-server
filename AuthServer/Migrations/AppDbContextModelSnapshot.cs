@@ -73,7 +73,6 @@ namespace AuthServer.Migrations
                         .HasName("pk_app_users");
 
                     b.HasIndex("Email")
-                        .IsUnique()
                         .HasDatabaseName("ix_app_users_email");
 
                     b.HasIndex("Username")

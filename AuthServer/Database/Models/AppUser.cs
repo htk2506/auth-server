@@ -5,7 +5,7 @@ using Microsoft.EntityFrameworkCore;
 namespace AuthServer.Database.Models
 {
     [Index(nameof(Username), IsUnique = true)]
-    [Index(nameof(Email), IsUnique = true)]
+    [Index(nameof(Email), IsUnique = false)]
     public class AppUser : ICreateModifyTimestampable, ISoftDeletable
     {
         [Key]
