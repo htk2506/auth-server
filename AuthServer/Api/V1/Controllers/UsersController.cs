@@ -444,7 +444,7 @@ namespace AuthServer.Api.V1.Controllers
             if (email == null) { return false; }
 
             // Check if a user exists with the email
-            AppUser? existingUser = await _dbContext.AppUsers.IgnoreQueryFilters().FirstOrDefaultAsync(x => x.Email == email.ToLower());
+            AppUser? existingUser = await _dbContext.AppUsers.IgnoreQueryFilters().FirstOrDefaultAsync(x => x.Email == email.ToLower() && x.IsEmailVerified);
             return existingUser != null;
         }
 
