@@ -460,6 +460,49 @@ namespace AuthServer.Api.V1.Controllers
             _dbContext.UserSessions.RemoveRange(sessions);
             await _dbContext.SaveChangesAsync();
         }
+
+        /// <summary>
+        /// Starts the email verification process.
+        /// Marks <paramref name="user"/>'s <c>IsEmailVerified</c> to false.
+        /// Creates an email verification token and sends it out in an email.
+        /// </summary>
+        /// <param name="user"></param>
+        /// <returns></returns>
+        /// <exception cref="InvalidOperationException"></exception>
+        private async Task StartEmailVerification(AppUser user)
+        {
+            // Validate that there is an email to verify
+            if (string.IsNullOrEmpty(user.Email)) { throw new InvalidOperationException("User email address is not configured."); }
+
+            // Generate the email verification token and its hash
+            string token = _tokenService.GenerateToken();
+            string tokenHash = _tokenService.GenerateTokenHash(user, token);
+
+            // Save token to the database to use later
+            EmailVerificationToken emailVerificationToken = new()
+            {
+                AppUser = user,
+                TokenHash = tokenHash,
+                Email = user.Email,
+                ExpiresAt = DateTimeOffset.UtcNow.AddMinutes(_configuration.GetValue<int>("EmailVerificationToken:Minutes"))
+            };
+            TryValidateModel(emailVerificationToken);
+            if (!ModelState.IsValid)
+            {
+                _logger.LogError("Model state invalid: {@Detail}.", Utils.GetModelErrors(ModelState));
+                throw new Exception($"Model state invalid: {Utils.GetModelErrors(ModelState)}.");
+            }
+            await _dbContext.EmailVerificationTokens.AddAsync(emailVerificationToken);
+
+            // Set user email verification status to false
+            user.IsEmailVerified = false;
+
+            _logger.LogDebug("Saving email verification token and user's email verification status.");
+            await _dbContext.SaveChangesAsync();
+
+            // Send the email
+            await _emailService.SendEmailVerificationTokenEmail(user, token);
+        }
         #endregion
     }
 }
