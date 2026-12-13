@@ -96,6 +96,7 @@ namespace AuthServer.Services
         private async Task SendEmailViaSmtp(MimeMessage email)
         {
             _logger.LogTrace("Start of {@FunctionName}.", nameof(SendEmailViaSmtp));
+            _logger.LogInformation("Sending email with subject {@SubjectLine} to {@Recipients}.", email.Subject, email.GetRecipients().Select(x => x.Address));
 
             using (SmtpClient smtp = new())
             {
