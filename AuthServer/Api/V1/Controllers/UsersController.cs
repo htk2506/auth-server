@@ -157,7 +157,7 @@ namespace AuthServer.Api.V1.Controllers
             }
 
             // Check if new email already taken
-            if (!(requestBody.Email == null || string.Equals(requestBody.Email, user.Email, StringComparison.OrdinalIgnoreCase)))
+            if (!(requestBody.Email == null || requestBody.Email.ToLower() == user.Email?.ToLower()))
             {
                 if (await IsEmailTaken(requestBody.Email))
                 {
@@ -324,7 +324,7 @@ namespace AuthServer.Api.V1.Controllers
             _logger.LogInformation("Request received at {@RequestPath}. RequestBody: {@RequestBody}.", Request.Path.Value, requestBody);
 
             // Get the user the email belongs to
-            AppUser? existingUser = await _dbContext.AppUsers.FirstOrDefaultAsync(x => string.Equals(x.Email, requestBody.Email, StringComparison.OrdinalIgnoreCase));
+            AppUser? existingUser = await _dbContext.AppUsers.FirstOrDefaultAsync(x => x.Email == requestBody.Email.ToLower());
             if (existingUser == null)
             {
                 _logger.LogInformation("Problem StatusCode: {@StatusCode}. Detail: {@Detail}.", StatusCodes.Status401Unauthorized, "Invalid credentials.");
@@ -444,7 +444,7 @@ namespace AuthServer.Api.V1.Controllers
             if (email == null) { return false; }
 
             // Check if a user exists with the email
-            AppUser? existingUser = await _dbContext.AppUsers.IgnoreQueryFilters().FirstOrDefaultAsync(x => string.Equals(x.Email, email, StringComparison.OrdinalIgnoreCase));
+            AppUser? existingUser = await _dbContext.AppUsers.IgnoreQueryFilters().FirstOrDefaultAsync(x => x.Email == email.ToLower());
             return existingUser != null;
         }
 
