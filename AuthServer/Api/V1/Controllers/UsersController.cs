@@ -1,6 +1,7 @@
 ﻿using Asp.Versioning;
 using AuthServer.Api.V1.Dto;
 using AuthServer.Api.V1.Dto.Users.Create;
+using AuthServer.Api.V1.Dto.Users.EmailVerification;
 using AuthServer.Api.V1.Dto.Users.Get;
 using AuthServer.Api.V1.Dto.Users.PasswordReset;
 using AuthServer.Api.V1.Dto.Users.Update;
@@ -301,6 +302,88 @@ namespace AuthServer.Api.V1.Controllers
         }
         #endregion
 
+        #region v1/users/email-verification-request
+
+        #endregion
+
+        #region v1/users/email-verification
+        [HttpPost("email-verification")]
+        [ProducesResponseType(typeof(MessageResponseBody), StatusCodes.Status200OK)]
+        public async Task<IActionResult> VerifyEmail([FromBody] EmailVerificationRequestBody requestBody)
+        {
+            _logger.LogInformation("Request received at {@RequestPath}. RequestBody: {@RequestBody}.", Request.Path.Value, requestBody);
+
+            // Get the user of the passed in id
+            AppUser? existingUser = await _dbContext.AppUsers.FirstOrDefaultAsync(x => x.Id.Equals(requestBody.Id));
+            if (existingUser == null)
+            {
+                _logger.LogInformation("Problem StatusCode: {@StatusCode}. Detail: {@Detail}.", StatusCodes.Status401Unauthorized, "Invalid credentials.");
+                return Problem(statusCode: StatusCodes.Status401Unauthorized, detail: "Invalid credentials.");
+            }
+
+            // Validate that the passed in email is not already verified for this user
+            if (existingUser.IsEmailVerified && string.Equals(existingUser.Email, requestBody.Email, StringComparison.OrdinalIgnoreCase))
+            {
+                _logger.LogInformation("Problem StatusCode: {@StatusCode}. Detail: {@Detail}.", StatusCodes.Status400BadRequest, "Email already verified.");
+                return Problem(statusCode: StatusCodes.Status409Conflict, detail: "Email already verified.");
+            }
+
+            // Validate that the email is not already verified on a different user
+            if (await IsEmailTaken(requestBody.Email))
+            {
+                _logger.LogInformation("Problem StatusCode: {@StatusCode}. Detail: {@Detail}.", StatusCodes.Status400BadRequest, "Email not available.");
+                return Problem(statusCode: StatusCodes.Status400BadRequest, detail: "Email not available.");
+            }
+
+            // Validate that the passed in email is still associated with the user
+            if (!string.Equals(existingUser.Email, requestBody.Email, StringComparison.OrdinalIgnoreCase))
+            {
+                _logger.LogInformation("Problem StatusCode: {@StatusCode}. Detail: {@Detail}.", StatusCodes.Status401Unauthorized, "Invalid credentials.");
+                return Problem(statusCode: StatusCodes.Status401Unauthorized, detail: "Invalid credentials.");
+            }
+
+            // Get list of unexpired email verification tokens that belong to the user and email being verified
+            List<EmailVerificationToken> emailVerificationTokens = await _dbContext.EmailVerificationTokens
+                .Where(x => DateTimeOffset.UtcNow < x.ExpiresAt && x.AppUser == existingUser && x.Email.ToLower() == requestBody.Email.ToLower())
+                .ToListAsync();
+
+            // Check if passed in token matches any of the token hashes 
+            EmailVerificationToken? validEmailVerificationToken = emailVerificationTokens
+                .Find(x => _tokenService.VerifyHashedToken(existingUser, x.TokenHash, requestBody.EmailVerificationToken.ToUpper()));
+            if (validEmailVerificationToken == null)
+            {
+                _logger.LogInformation("Problem StatusCode: {@StatusCode}. Detail: {@Detail}.", StatusCodes.Status401Unauthorized, "Invalid credentials.");
+                return Problem(statusCode: StatusCodes.Status401Unauthorized, detail: "Invalid credentials.");
+            }
+
+            // Set email verification status
+            existingUser.IsEmailVerified = true;
+            TryValidateModel(existingUser);
+            if (!ModelState.IsValid)
+            {
+                _logger.LogInformation("Problem StatusCode: {@StatusCode}. Detail: {@Detail}.", StatusCodes.Status400BadRequest, Utils.GetModelErrors(ModelState));
+                return Problem(statusCode: StatusCodes.Status400BadRequest, detail: Utils.GetModelErrors(ModelState));
+            }
+            await _dbContext.SaveChangesAsync();
+
+            // Delete other email verification tokens
+            _logger.LogDebug("Deleting other email verifications tokens.");
+            List<EmailVerificationToken> otherEmailVerificationTokens = await _dbContext.EmailVerificationTokens
+                .Where(x => x.AppUser == existingUser)
+                .ToListAsync();
+            _dbContext.EmailVerificationTokens.RemoveRange(otherEmailVerificationTokens);
+            await _dbContext.SaveChangesAsync();
+
+            // Return success
+            MessageResponseBody messageResponseBody = new()
+            {
+                Message = "Email has been verified."
+            };
+            _logger.LogInformation("Response body: {@ResponseBody}.", messageResponseBody);
+            return Ok(messageResponseBody);
+        }
+        #endregion
+
         #region v1/users/password-reset-request
         [HttpPost("password-reset-request")]
         [ProducesResponseType(typeof(MessageResponseBody), StatusCodes.Status200OK)]
@@ -388,14 +471,6 @@ namespace AuthServer.Api.V1.Controllers
             _logger.LogInformation("Response body: {@ResponseBody}.", messageResponseBody);
             return Ok(messageResponseBody);
         }
-        #endregion
-
-        #region v1/users/email-verification-request
-
-        #endregion
-
-        #region v1/users/email-verification
-
         #endregion
 
         #region private functions
