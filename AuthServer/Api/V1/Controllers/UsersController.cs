@@ -303,7 +303,54 @@ namespace AuthServer.Api.V1.Controllers
         #endregion
 
         #region v1/users/email-verification-request
+        [Authorize]
+        [HttpPost("email-verification-request")]
+        [ProducesResponseType(typeof(MessageResponseBody), StatusCodes.Status200OK)]
+        public async Task<IActionResult> EmailVerificationRequest()
+        {
+            _logger.LogInformation("Request received at {@RequestPath}.", Request.Path.Value);
 
+            // Get the user
+            string userId = User.FindFirstValue(ClaimTypes.NameIdentifier) ?? "";
+            AppUser? user = await _dbContext.AppUsers.FindAsync(Guid.Parse(userId));
+            if (user == null)
+            {
+                _logger.LogInformation("Problem StatusCode: {@StatusCode}. Detail: {@Detail}.", StatusCodes.Status400BadRequest, "User not found.");
+                return Problem(statusCode: StatusCodes.Status400BadRequest, detail: "User not found.");
+            }
+
+            // Validate user has an email to verify
+            if (string.IsNullOrEmpty(user.Email))
+            {
+                _logger.LogInformation("Problem StatusCode: {@StatusCode}. Detail: {@Detail}.", StatusCodes.Status400BadRequest, "User has no email to verify.");
+                return Problem(statusCode: StatusCodes.Status400BadRequest, detail: "User has no email to verify.");
+            }
+
+            // Validate that email is not taken
+            if (await IsEmailTaken(user.Email))
+            {
+                _logger.LogInformation("Problem StatusCode: {@StatusCode}. Detail: {@Detail}.", StatusCodes.Status400BadRequest, "Email not available.");
+                return Problem(statusCode: StatusCodes.Status400BadRequest, detail: "Email not available.");
+            }
+
+            // Validate that user does not already have a verified email
+            if (user.IsEmailVerified && !string.IsNullOrEmpty(user.Email))
+            {
+                _logger.LogInformation("Problem StatusCode: {@StatusCode}. Detail: {@Detail}.", StatusCodes.Status409Conflict, "Email already verified.");
+                return Problem(statusCode: StatusCodes.Status409Conflict, detail: "Email already verified.");
+            }
+
+            // Begin email verification process
+            await StartEmailVerification(user);
+
+            // Return success
+            MessageResponseBody messageResponseBody = new()
+            {
+                Message = "A verification token will be sent to your email."
+            };
+            _logger.LogInformation("Response body: {@ResponseBody}.", messageResponseBody);
+            return Ok(messageResponseBody);
+        }
         #endregion
 
         #region v1/users/email-verification
