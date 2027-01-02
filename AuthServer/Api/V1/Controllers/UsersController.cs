@@ -91,7 +91,10 @@ namespace AuthServer.Api.V1.Controllers
             await _dbContext.SaveChangesAsync();
 
             // Start email verification
-            await StartEmailVerification(user);
+            if (!string.IsNullOrEmpty(user.Email))
+            {
+                await StartEmailVerification(user);
+            }
 
             // Return success
             CreateUserResponseBody createUserResponseBody = new()
