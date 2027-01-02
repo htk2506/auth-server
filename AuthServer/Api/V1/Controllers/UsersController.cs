@@ -73,6 +73,7 @@ namespace AuthServer.Api.V1.Controllers
                 Username = requestBody.Username.ToLower(),
                 Email = requestBody.Email?.ToLower(),
                 Note = requestBody.Note,
+                IsEmailVerified = false,
             };
             user.PasswordHash = _passwordHasher.HashPassword(user, requestBody.Password);
 
@@ -192,7 +193,18 @@ namespace AuthServer.Api.V1.Controllers
             await _dbContext.SaveChangesAsync();
 
             // Start email verification if the email changed
-            if (isEmailDifferent) { await StartEmailVerification(user); }
+            if (isEmailDifferent)
+            {
+                // Set user email verification status to false
+                user.IsEmailVerified = false;
+                _logger.LogDebug("Saving user email verification status.");
+                await _dbContext.SaveChangesAsync();
+
+                if (!string.IsNullOrEmpty(user.Email))
+                {
+                    await StartEmailVerification(user);
+                }
+            }
 
             // Return success
             UpdateUserResponseBody updateUserResponseBody = new()
@@ -606,20 +618,14 @@ namespace AuthServer.Api.V1.Controllers
 
         /// <summary>
         /// Starts the email verification process.
-        /// Marks <paramref name="user"/>'s <c>IsEmailVerified</c> to false.
         /// Creates an email verification token and sends it out in an email if there is one to verify.
         /// </summary>
         /// <param name="user"></param>
         /// <returns></returns>
         private async Task StartEmailVerification(AppUser user)
         {
-            // Set user email verification status to false
-            user.IsEmailVerified = false;
-            _logger.LogDebug("Saving user email verification status.");
-            await _dbContext.SaveChangesAsync();
-
-            // Return early if no email to verify
-            if (string.IsNullOrEmpty(user.Email)) { return; }
+            // Throw error if no email to verify
+            if (string.IsNullOrEmpty(user.Email)) { throw new InvalidOperationException("User has no email to verify."); }
 
             // Generate the email verification token and its hash
             string token = _tokenService.GenerateToken();
