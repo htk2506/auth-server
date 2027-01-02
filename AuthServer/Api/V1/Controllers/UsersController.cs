@@ -334,6 +334,13 @@ namespace AuthServer.Api.V1.Controllers
                 return Problem(statusCode: StatusCodes.Status400BadRequest, detail: "User not found.");
             }
 
+            // Validate that user does not already have a verified email
+            if (user.IsEmailVerified && !string.IsNullOrEmpty(user.Email))
+            {
+                _logger.LogInformation("Problem StatusCode: {@StatusCode}. Detail: {@Detail}.", StatusCodes.Status409Conflict, "Email already verified.");
+                return Problem(statusCode: StatusCodes.Status409Conflict, detail: "Email already verified.");
+            }
+
             // Validate user has an email to verify
             if (string.IsNullOrEmpty(user.Email))
             {
@@ -346,13 +353,6 @@ namespace AuthServer.Api.V1.Controllers
             {
                 _logger.LogInformation("Problem StatusCode: {@StatusCode}. Detail: {@Detail}.", StatusCodes.Status400BadRequest, "Email not available.");
                 return Problem(statusCode: StatusCodes.Status400BadRequest, detail: "Email not available.");
-            }
-
-            // Validate that user does not already have a verified email
-            if (user.IsEmailVerified && !string.IsNullOrEmpty(user.Email))
-            {
-                _logger.LogInformation("Problem StatusCode: {@StatusCode}. Detail: {@Detail}.", StatusCodes.Status409Conflict, "Email already verified.");
-                return Problem(statusCode: StatusCodes.Status409Conflict, detail: "Email already verified.");
             }
 
             // Begin email verification process
