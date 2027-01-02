@@ -248,6 +248,7 @@ namespace AuthServer.Api.V1.Controllers
 
             // Remove the email
             user.Email = null;
+            user.IsEmailVerified = false;
 
             // Delete the user
             _logger.LogDebug("Deleting app user: {@AppUser}.", user);
