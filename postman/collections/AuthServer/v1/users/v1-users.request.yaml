@@ -1,5 +1,4 @@
 $kind: http-request
-id: 18d24386-2040-4207-9c18-3d1775b7fbcf
 name: v1/users
 url: "{{baseUrl}}/v1/users"
 method: POST
@@ -15,4 +14,6 @@ body:
         "password": "{{_password}}",
         "note": "{{_note}}"
     }
+auth:
+  type: noauth
 order: 3000
