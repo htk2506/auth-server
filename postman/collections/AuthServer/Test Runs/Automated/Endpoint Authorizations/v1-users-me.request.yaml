@@ -1,0 +1,17 @@
+$kind: http-request
+id: 071d831d-056c-4eda-b7a0-b09acd7d09a9
+name: v1/users/me
+url: "{{baseUrl}}/v1/users/me"
+method: GET
+headers:
+  Content-Type: application/json
+  Accept: text/plain
+scripts:
+  - type: afterResponse
+    code: "pm.test(\"Status code is 401\", () => {\r
+
+      \    pm.response.to.have.status(401);\r
+
+      });"
+    language: text/javascript
+order: 5000

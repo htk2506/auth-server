@@ -1,0 +1,8 @@
+$kind: http-request
+id: 6928e572-391c-43d6-80f4-df5ffb030af9
+name: v1/hello/unprotected
+url: "{{baseUrl}}/v1/hello/unprotected"
+method: GET
+headers:
+  Accept: text/plain
+order: 1000

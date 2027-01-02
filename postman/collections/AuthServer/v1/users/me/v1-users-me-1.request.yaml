@@ -1,0 +1,20 @@
+$kind: http-request
+id: 156d0832-6d8d-4341-b7d1-4a83f88b95a7
+name: v1/users/me
+url: "{{baseUrl}}/v1/users/me"
+method: PUT
+headers:
+  Content-Type: application/json
+  Accept: text/plain
+body:
+  type: json
+  content: "{\r
+
+    \    \"username\": \"{{_username}}\",\r
+
+    \    \"email\": \"{{_email}}\",\r
+
+    \    \"note\": \"{{_note}}\"\r
+
+    }"
+order: 3000

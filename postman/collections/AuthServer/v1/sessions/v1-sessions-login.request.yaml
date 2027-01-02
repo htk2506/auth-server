@@ -1,0 +1,30 @@
+$kind: http-request
+id: 1b21d87b-cce3-4415-ac71-81c05ca2ced5
+name: v1/sessions/login
+url: "{{baseUrl}}/v1/sessions/login"
+method: POST
+headers:
+  Content-Type: application/json
+  Accept: text/plain
+body:
+  type: json
+  content: |-
+    {
+        "username": "{{_username}}",
+        "password": "{{_password}}"
+    }
+scripts:
+  - type: afterResponse
+    code: "if (pm.response.code == 200) {\r
+
+      \    const responseBody = pm.response.json();\r
+
+      \    pm.environment.set(\"sessionToken\", responseBody.session_token);\r
+
+      } else {\r
+
+      \    pm.environment.set(\"sessionToken\", \"\");\r
+
+      }"
+    language: text/javascript
+order: 1000

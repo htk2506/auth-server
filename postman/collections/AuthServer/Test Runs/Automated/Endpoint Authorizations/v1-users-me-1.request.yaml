@@ -1,0 +1,26 @@
+$kind: http-request
+id: 8ca0cd41-e293-4449-997f-188aba844629
+name: v1/users/me
+url: "{{baseUrl}}/v1/users/me"
+method: PUT
+headers:
+  Content-Type: application/json
+  Accept: text/plain
+body:
+  type: json
+  content: "{\r
+
+    \    \"username\": \"user5\",\r
+
+    \    \"note\": \"new note here\"\r
+
+    }"
+scripts:
+  - type: afterResponse
+    code: "pm.test(\"Status code is 401\", () => {\r
+
+      \    pm.response.to.have.status(401);\r
+
+      });"
+    language: text/javascript
+order: 6000

@@ -1,0 +1,5 @@
+$kind: http-request
+id: 818716b7-b8df-4d26-affd-7ddbfa617b7c
+url: "{{baseUrl}}/healthz"
+method: GET
+order: 1000

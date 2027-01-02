@@ -1,0 +1,9 @@
+$kind: collection
+id: ea496d6c-bbd4-4b3e-bd41-811495451502
+auth:
+  - id: 242a94c0-9c69-49b5-94a6-f47ba9b40bab
+    type: bearer
+    name: bearer auth
+    credentials:
+      token: "{{testSessionToken}}"
+order: 4000

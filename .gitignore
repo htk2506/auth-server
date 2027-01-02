@@ -421,3 +421,5 @@ FodyWeavers.xsd
 .github/workflows/fly-deploy.yml
 fly.toml
 deployment-secrets.json
+postman/.dependencies/
+.postman/

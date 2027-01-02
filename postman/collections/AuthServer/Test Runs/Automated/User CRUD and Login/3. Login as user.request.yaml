@@ -1,0 +1,39 @@
+$kind: http-request
+id: d50c0387-5f0c-4197-a79e-c79d54009dd0
+url: "{{baseUrl}}/v1/sessions/login"
+method: POST
+headers:
+  Content-Type: application/json
+  Accept: text/plain
+body:
+  type: json
+  content: |-
+    {
+        "username": "test_user",
+        "password": "Password123!"
+    }
+scripts:
+  - type: afterResponse
+    code: "\r
+
+      const responseBody = pm.response.json();\r
+
+      pm.environment.set(\"testSessionToken\", responseBody.session_token);\r
+
+      \r
+
+      pm.test(\"Status code is 200\", () => {\r
+
+      \    pm.response.to.have.status(200);\r
+
+      });\r
+
+      \r
+
+      pm.test(\"User logged in successfully\", () => {\r
+
+      \    pm.expect(responseBody.session_token).to.be.a(\"string\");\r
+
+      });"
+    language: text/javascript
+order: 3000

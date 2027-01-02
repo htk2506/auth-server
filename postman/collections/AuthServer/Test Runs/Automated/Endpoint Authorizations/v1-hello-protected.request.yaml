@@ -1,0 +1,14 @@
+$kind: http-request
+id: b0a760bf-8bd4-4e0a-b407-d2a072c028cd
+name: v1/hello/protected
+url: "{{baseUrl}}/v1/hello/protected"
+method: GET
+scripts:
+  - type: afterResponse
+    code: "pm.test(\"Status code is 401\", () => {\r
+
+      \    pm.response.to.have.status(401);\r
+
+      });"
+    language: text/javascript
+order: 3000

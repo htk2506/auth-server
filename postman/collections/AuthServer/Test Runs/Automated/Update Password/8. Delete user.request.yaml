@@ -1,0 +1,16 @@
+$kind: http-request
+id: f720dc21-6557-40eb-aa67-fa42c0765667
+url: "{{baseUrl}}/v1/users/me"
+method: DELETE
+headers:
+  Content-Type: application/json
+  Accept: text/plain
+scripts:
+  - type: afterResponse
+    code: "pm.test(\"Status code is 200\", () => {\r
+
+      \    pm.response.to.have.status(200);\r
+
+      });"
+    language: text/javascript
+order: 8000
