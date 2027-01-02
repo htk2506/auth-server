@@ -1,9 +1,12 @@
 $kind: http-request
-id: 69d79968-6926-4b3c-8377-ec7dc99b3874
 name: v1/users/me
 url: "{{baseUrl}}/v1/users/me"
 method: GET
 headers:
   Content-Type: application/json
   Accept: text/plain
+auth:
+  type: inherit
+  credentials:
+    id: f71b4b6b-33e9-4ef7-bb3c-a5180465f210
 order: 2000

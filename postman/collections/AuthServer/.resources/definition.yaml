@@ -1,1 +1,7 @@
 $kind: collection
+auth:
+  - id: f71b4b6b-33e9-4ef7-bb3c-a5180465f210
+    type: bearer
+    name: Bearer Token
+    credentials:
+      token: "{{sessionToken}}"
