@@ -1,0 +1,10 @@
+name: PRODUCTION
+values:
+  - key: baseUrl
+    value: ''
+  - key: sessionToken
+    value: ''
+  - key: testSessionToken
+    value: ''
+  - key: testUserId
+    value: ''
