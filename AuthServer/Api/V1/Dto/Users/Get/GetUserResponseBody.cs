@@ -13,6 +13,8 @@ namespace AuthServer.Api.V1.Dto.Users.Get
         [LogMasked]
         public string? Email { get; set; }
 
+        public bool IsEmailVerified { get; set; }
+
         public string Note { get; set; } = string.Empty;
     }
 }

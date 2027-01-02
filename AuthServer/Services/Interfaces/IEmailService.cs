@@ -14,5 +14,13 @@ namespace AuthServer.Services.Interfaces
         /// <param name="token"></param>
         /// <exception cref="InvalidOperationException"></exception>
         Task SendPasswordResetTokenEmail(AppUser user, string token);
+
+        /// <summary>
+        /// Sends a user an email with a token for verifying their email address.
+        /// </summary>
+        /// <param name="user"></param>
+        /// <param name="token"></param>
+        /// <exception cref="InvalidOperationException"></exception>
+        Task SendEmailVerificationTokenEmail(AppUser user, string token); 
     }
 }

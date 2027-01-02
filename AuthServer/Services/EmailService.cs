@@ -26,8 +26,9 @@ namespace AuthServer.Services
         {
             _logger.LogTrace("Start of {@FunctionName}.", nameof(SendPasswordResetTokenEmail));
 
-            // Make sure user has an email
-            if (user.Email == null) { throw new InvalidOperationException("User doesn't email address."); }
+            // Make sure user has a verified email
+            if (string.IsNullOrEmpty(user.Email)) { throw new InvalidOperationException("User email address is not configured."); }
+            if (!user.IsEmailVerified) { throw new InvalidOperationException("User email address is not verified."); }
 
             // Construct email
             var email = new MimeMessage();
@@ -55,6 +56,39 @@ namespace AuthServer.Services
             await SendEmailViaSmtp(email);
         }
 
+        public async Task SendEmailVerificationTokenEmail(AppUser user, string token)
+        {
+            _logger.LogTrace("Start of {@FunctionName}.", nameof(SendEmailVerificationTokenEmail));
+
+            // Make sure user has an email
+            if (string.IsNullOrEmpty(user.Email)) { throw new InvalidOperationException("User email address is not configured."); }
+
+            // Construct email
+            var email = new MimeMessage();
+
+            // Set sender and recipient
+            string emailSenderName = _configuration.GetValue<string>("Email:SenderName") ?? throw new InvalidOperationException("Missing Email:SenderName.");
+            string emailSenderEmailAddress = _configuration.GetValue<string>("Email:SenderEmailAddress") ?? throw new InvalidOperationException("Missing Email:SenderEmailAddress.");
+            email.From.Add(new MailboxAddress(emailSenderName, emailSenderEmailAddress));
+            email.To.Add(new MailboxAddress(user.Username, user.Email));
+
+            // Set the subject and body
+            email.Subject = "Email Verification Token";
+            email.Body = new TextPart(MimeKit.Text.TextFormat.Text)
+            {
+                Text = JsonSerializer.Serialize(new
+                {
+                    Id = user.Id,
+                    Username = user.Username,
+                    Email = user.Email,
+                    EmailVerificationToken = token,
+                    Message = $"Token expires in {_configuration.GetValue<int>("EmailVerificationToken:Minutes")} minutes."
+                }, Utils.DefaultJsonSerializerOptions)
+            };
+
+            await SendEmailViaSmtp(email);
+        }
+
         /// <summary>
         /// Sends an email using an SMTP server.
         /// </summary>
@@ -62,8 +96,9 @@ namespace AuthServer.Services
         private async Task SendEmailViaSmtp(MimeMessage email)
         {
             _logger.LogTrace("Start of {@FunctionName}.", nameof(SendEmailViaSmtp));
+            _logger.LogInformation("Sending email with subject {@SubjectLine} to {@Recipients}.", email.Subject, email.GetRecipients().Select(x => x.Address));
 
-            using (var smtp = new SmtpClient())
+            using (SmtpClient smtp = new())
             {
                 string smtpHost = _configuration.GetValue<string>("Email:SmtpHost") ?? throw new InvalidOperationException("Missing Email:SmtpHost.");
                 int smtpPort = _configuration.GetValue<int>("Email:SmtpPort");
