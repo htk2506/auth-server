@@ -1,0 +1,9 @@
+$kind: http-request
+id: dd1c34f3-df1d-44cc-bcdb-f94f41f520d9
+name: v1/sessions/logout
+url: "{{baseUrl}}/v1/sessions/logout"
+method: POST
+headers:
+  Content-Type: application/json
+  Accept: text/plain
+order: 2000

@@ -1,0 +1,17 @@
+$kind: http-request
+id: 1f0c987b-6c86-4e84-afca-aabb3652f153
+name: v1/sessions/logout
+url: "{{baseUrl}}/v1/sessions/logout"
+method: POST
+headers:
+  Content-Type: application/json
+  Accept: text/plain
+scripts:
+  - type: afterResponse
+    code: "pm.test(\"Status code is 401\", () => {\r
+
+      \    pm.response.to.have.status(401);\r
+
+      });"
+    language: text/javascript
+order: 4000

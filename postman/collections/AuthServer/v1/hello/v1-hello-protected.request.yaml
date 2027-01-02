@@ -1,0 +1,6 @@
+$kind: http-request
+id: 2f65782d-b212-4af5-be95-2e353c8673e5
+name: v1/hello/protected
+url: "{{baseUrl}}/v1/hello/protected"
+method: GET
+order: 2000

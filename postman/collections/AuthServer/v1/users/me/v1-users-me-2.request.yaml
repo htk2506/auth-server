@@ -1,0 +1,9 @@
+$kind: http-request
+id: b7a323fe-e572-4bb5-97cf-157b49647ff4
+name: v1/users/me
+url: "{{baseUrl}}/v1/users/me"
+method: DELETE
+headers:
+  Content-Type: application/json
+  Accept: text/plain
+order: 4000

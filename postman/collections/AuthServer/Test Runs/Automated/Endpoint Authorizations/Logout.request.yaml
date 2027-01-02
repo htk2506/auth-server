@@ -1,0 +1,12 @@
+$kind: http-request
+id: f62527fb-200d-4221-9dc2-225d7acfca02
+url: "{{baseUrl}}/v1/sessions/logout"
+method: POST
+headers:
+  Content-Type: application/json
+  Accept: text/plain
+scripts:
+  - type: afterResponse
+    code: pm.environment.set("testSessionToken", "");
+    language: text/javascript
+order: 1000

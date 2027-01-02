@@ -1,0 +1,23 @@
+$kind: http-request
+id: a7785dcd-7936-49e5-bfeb-90e745e894cf
+url: "{{baseUrl}}/v1/sessions/login"
+method: POST
+headers:
+  Content-Type: application/json
+  Accept: text/plain
+body:
+  type: json
+  content: |-
+    {
+      "username": "test_user",
+      "password": "Password123!"
+    }
+scripts:
+  - type: afterResponse
+    code: "pm.test(\"Status code is 401\", () => {\r
+
+      \    pm.response.to.have.status(401);\r
+
+      });"
+    language: text/javascript
+order: 10000

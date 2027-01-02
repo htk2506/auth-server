@@ -1,0 +1,19 @@
+$kind: http-request
+id: 8eceb4a8-21a5-4db4-95a9-7be08226a2a6
+name: v1/users/email-verification
+url: "{{baseUrl}}/v1/users/email-verification"
+method: POST
+body:
+  type: json
+  content: "{\r
+
+    \    \"email\": \"{{_email}}\",\r
+
+    \    \"email_verification_token\": \"{{_emailVerificationToken}}\",\r
+
+    \    \"id\": \"{{_id}}\"\r
+
+    }"
+auth:
+  type: noauth
+order: 5000

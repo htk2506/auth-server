@@ -1,0 +1,17 @@
+$kind: http-request
+id: 69967fb9-714e-4f58-8fe5-190002ba999c
+name: v1/users/me
+url: "{{baseUrl}}/v1/users/me"
+method: DELETE
+headers:
+  Content-Type: application/json
+  Accept: text/plain
+scripts:
+  - type: afterResponse
+    code: "pm.test(\"Status code is 401\", () => {\r
+
+      \    pm.response.to.have.status(401);\r
+
+      });"
+    language: text/javascript
+order: 7000

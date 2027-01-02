@@ -1,0 +1,18 @@
+$kind: http-request
+id: 18d24386-2040-4207-9c18-3d1775b7fbcf
+name: v1/users
+url: "{{baseUrl}}/v1/users"
+method: POST
+headers:
+  Content-Type: application/json
+  Accept: text/plain
+body:
+  type: json
+  content: |-
+    {
+        "username": "{{_username}}",
+        "email": "{{_email}}",
+        "password": "{{_password}}",
+        "note": "{{_note}}"
+    }
+order: 3000

@@ -1,0 +1,16 @@
+$kind: http-request
+id: 8c407d55-4e15-48b0-9a65-1fd493322e7b
+name: v1/hello/unprotected
+url: "{{baseUrl}}/v1/hello/unprotected"
+method: GET
+headers:
+  Accept: text/plain
+scripts:
+  - type: afterResponse
+    code: "pm.test(\"Status code is 200\", () => {\r
+
+      \    pm.response.to.have.status(200);\r
+
+      });"
+    language: text/javascript
+order: 2000

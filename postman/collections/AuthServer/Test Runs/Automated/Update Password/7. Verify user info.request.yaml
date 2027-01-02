@@ -1,0 +1,33 @@
+$kind: http-request
+id: f11f3b7b-7eb8-46fa-9869-705915bb10b9
+url: "{{baseUrl}}/v1/users/me"
+method: GET
+scripts:
+  - type: afterResponse
+    code: "const responseBody = pm.response.json();\r
+
+      \r
+
+      pm.test(\"Status code is 200\", () => {\r
+
+      \    pm.response.to.have.status(200);\r
+
+      });\r
+
+      \r
+
+      pm.test(\"User info is correct\", () => {\r
+
+      \    pm.expect(responseBody.id).to.match(/[0-9a-fA-F]{8}-([0-9a-fA-F]{4}-){3}[0-9a-fA-F]{12}/);\r
+
+      \    pm.expect(responseBody).to.include({\r
+
+      \        username: \"test_user\",\r
+
+      \        note: \"A user for testing\"\r
+
+      \    });\r
+
+      })"
+    language: text/javascript
+order: 7000

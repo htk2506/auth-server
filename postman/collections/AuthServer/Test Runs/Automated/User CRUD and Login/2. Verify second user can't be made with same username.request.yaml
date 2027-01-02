@@ -1,0 +1,23 @@
+$kind: http-request
+id: 474f9dea-b55d-40b3-9083-57c98a58eda9
+url: "{{baseUrl}}/v1/users"
+method: POST
+headers:
+  Content-Type: application/json
+  Accept: text/plain
+body:
+  type: text
+  content: |-
+    {
+        "username": "test_user",
+        "password": "diffpassword",
+        "note": "Attempting to reuse a username"
+    }
+scripts:
+  - type: afterResponse
+    code: |
+      pm.test("Status code is 400", () => {
+          pm.response.to.have.status(400);
+      });
+    language: text/javascript
+order: 2000

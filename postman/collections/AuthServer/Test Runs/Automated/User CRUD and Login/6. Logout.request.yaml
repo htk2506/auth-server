@@ -1,0 +1,16 @@
+$kind: http-request
+id: 3fc5934d-c874-4414-bf0f-70708f49e506
+url: "{{baseUrl}}/v1/sessions/logout"
+method: POST
+headers:
+  Content-Type: application/json
+  Accept: text/plain
+scripts:
+  - type: afterResponse
+    code: "pm.test(\"Status code is 200\", () => {\r
+
+      \    pm.response.to.have.status(200);\r
+
+      });"
+    language: text/javascript
+order: 6000

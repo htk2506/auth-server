@@ -1,0 +1,6 @@
+$kind: http-request
+id: a823426a-d401-4c45-a25d-210678e21dd7
+name: v1/users/email-verification-request
+url: "{{baseUrl}}/v1/users/email-verification-request"
+method: POST
+order: 4000

@@ -1,0 +1,52 @@
+$kind: http-request
+id: d004a5d5-6ae3-458c-9559-9671de35fc0b
+url: "{{baseUrl}}/v1/users"
+method: POST
+headers:
+  Content-Type: application/json
+  Accept: text/plain
+body:
+  type: text
+  content: |-
+    {
+      "username": "test_user",
+      "email": "TEST_USER@TEST.COM",
+      "password": "Password123!",
+      "note": "A user for testing"
+    }
+scripts:
+  - type: afterResponse
+    code: "const responseBody = pm.response.json();\r
+
+      pm.environment.set(\"testUserId\", responseBody.id);\r
+
+      \r
+
+      pm.test(\"Status code is 200\", () => {\r
+
+      \    pm.response.to.have.status(200);\r
+
+      });\r
+
+      \r
+
+      pm.test(\"User created successfully\", () => {\r
+
+      \    pm.expect(responseBody.id).to.match(/[0-9a-fA-F]{8}-([0-9a-fA-F]{4}-){3}[0-9a-fA-F]{12}/);\r
+
+      \    pm.expect(responseBody).to.include({\r
+
+      \        username: \"test_user\",\r
+
+      \        email: \"test_user@test.com\",\r
+
+      \        note: \"A user for testing\",\r
+
+      \    });\r
+
+      });"
+    language: text/javascript
+  - type: beforeRequest
+    code: pm.environment.set("testSessionToken", "");
+    language: text/javascript
+order: 1000
